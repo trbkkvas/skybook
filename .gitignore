@@ -1,0 +1,21 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IntelliJ / IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+.vscode/
+.classpath
+.project
+.settings/
+
+# Секреты и загрузки
+application-local.properties
+uploads/*
+!uploads/.gitkeep
+
+*.log
+.DS_Store
