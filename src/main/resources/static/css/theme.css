@@ -1,0 +1,84 @@
+:root {
+    --sb-bg: #f5f7fa;
+    --sb-bg-2: #c3cfe2;
+    --sb-text: #111827;
+    --sb-card: rgba(255, 255, 255, 0.95);
+    --sb-border: rgba(0, 0, 0, 0.08);
+    --sb-muted: rgba(17, 24, 39, 0.7);
+    --sb-accent: #667eea;
+}
+
+:root[data-theme='dark'] {
+    --sb-bg: #0b1220;
+    --sb-bg-2: #0f172a;
+    --sb-text: #e5e7eb;
+    --sb-card: rgba(17, 24, 39, 0.92);
+    --sb-border: rgba(255, 255, 255, 0.12);
+    --sb-muted: rgba(229, 231, 235, 0.7);
+    --sb-accent: #8b95ff;
+}
+
+html, body {
+    color: var(--sb-text);
+}
+
+:root[data-theme='dark'] body {
+    background: linear-gradient(135deg, var(--sb-bg) 0%, var(--sb-bg-2) 100%) !important;
+    color: var(--sb-text) !important;
+}
+
+:root[data-theme='dark'] a {
+    color: var(--sb-accent) !important;
+}
+
+:root[data-theme='dark'] .container,
+:root[data-theme='dark'] .card,
+:root[data-theme='dark'] .login-box,
+:root[data-theme='dark'] .register-box,
+:root[data-theme='dark'] .verify-box,
+:root[data-theme='dark'] .flight-card,
+:root[data-theme='dark'] .filters,
+:root[data-theme='dark'] .search-params,
+:root[data-theme='dark'] .no-flights,
+:root[data-theme='dark'] .flight-summary,
+:root[data-theme='dark'] .booking-form,
+:root[data-theme='dark'] .booking-card,
+:root[data-theme='dark'] .container > div {
+    background: var(--sb-card) !important;
+    color: var(--sb-text) !important;
+    border-color: var(--sb-border) !important;
+}
+
+:root[data-theme='dark'] input,
+:root[data-theme='dark'] select,
+:root[data-theme='dark'] textarea {
+    background: rgba(2, 6, 23, 0.55) !important;
+    color: var(--sb-text) !important;
+    border-color: var(--sb-border) !important;
+}
+
+:root[data-theme='dark'] input::placeholder {
+    color: rgba(229, 231, 235, 0.55) !important;
+}
+
+.theme-toggle {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 9999;
+    background: rgba(255,255,255,0.92);
+    color: #111827;
+    border: 1px solid rgba(0,0,0,0.12);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+:root[data-theme='dark'] .theme-toggle {
+    background: rgba(17,24,39,0.92);
+    color: var(--sb-text);
+    border-color: var(--sb-border);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+}
