@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Админка - SkyBook</title>
+    <link rel="stylesheet" href="/css/theme.css">
+    <style>
+        body { font-family: Arial; margin: 0; }
+        header { background: #333; color: white; padding: 20px; }
+        .container { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
+        .menu { display: flex; gap: 20px; margin-bottom: 30px; flex-wrap: wrap; }
+        .menu a { background: #667eea; color: white; padding: 10px 20px; text-decoration: none; }
+        .card { background: white; border-radius: 10px; padding: 20px; margin-bottom: 20px; }
+        .row { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 10px; align-items: end; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; }
+        .btn { background: #667eea; color: white; border: none; padding: 10px 14px; border-radius: 6px; cursor: pointer; }
+        .btn-danger { background: #dc3545; }
+        .btn-secondary { background: #6c757d; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px; border-bottom: 1px solid rgba(0,0,0,0.08); text-align: left; }
+        th { background: rgba(102,126,234,0.08); }
+    </style>
+</head>
+<body>
+<header>
+    <h1>🛠️ Админ панель SkyBook</h1>
+    <a href="/" style="color: white;">← На главную</a>
+</header>
+
+<div class="container">
+    <div class="menu">
+        <a href="#users">Пользователи</a>
+        <a href="#stats">Статистика</a>
+        <a href="#finance">Финансовый отчёт</a>
+    </div>
+
+    <div id="stats" class="card">
+        <h2>📊 Статистика</h2>
+        <div class="row" style="grid-template-columns: 1fr 1fr auto;">
+            <div>
+                <label>Начало периода</label>
+                <input id="statsStart" type="date" />
+            </div>
+            <div>
+                <label>Конец периода</label>
+                <input id="statsEnd" type="date" />
+            </div>
+            <div>
+                <button class="btn" type="button" id="statsBtn">Обновить</button>
+            </div>
+        </div>
+
+        <div style="margin-top: 12px;" id="statsBox">Загрузка...</div>
+    </div>
+
+    <div id="finance" class="card">
+        <h2>💰 Финансовый отчёт (комиссия 8%)</h2>
+        <div class="row" style="grid-template-columns: 1fr 1fr auto;">
+            <div>
+                <label>Начало периода</label>
+                <input id="finStart" type="date" />
+            </div>
+            <div>
+                <label>Конец периода</label>
+                <input id="finEnd" type="date" />
+            </div>
+            <div>
+                <button class="btn" type="button" id="finBtn">Обновить</button>
+            </div>
+        </div>
+
+        <div style="margin-top: 12px;" id="finBox">Загрузка...</div>
+    </div>
+
+    <div id="users" class="card">
+        <h2>👤 Пользователи</h2>
+
+        <div class="row">
+            <div>
+                <label>Поиск (email/ФИО)</label>
+                <input id="q" placeholder="например: user@skybook.com" />
+            </div>
+            <div>
+                <label>Роль</label>
+                <select id="role">
+                    <option value="">Все</option>
+                    <option value="USER">USER</option>
+                    <option value="ADMIN">ADMIN</option>
+                    <option value="CONTENT_MANAGER">CONTENT_MANAGER</option>
+                </select>
+            </div>
+            <div>
+                <label>Статус</label>
+                <select id="blocked">
+                    <option value="">Все</option>
+                    <option value="false">Активные</option>
+                    <option value="true">Заблокированные</option>
+                </select>
+            </div>
+            <div>
+                <button class="btn" type="button" id="searchBtn">Найти</button>
+            </div>
+        </div>
+
+        <div style="margin-top: 14px; overflow:auto;">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Email</th>
+                    <th>Имя</th>
+                    <th>Роль</th>
+                    <th>Подтверждён</th>
+                    <th>Блок</th>
+                    <th>Действия</th>
+                </tr>
+                </thead>
+                <tbody id="usersBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    function qs(id) { return document.getElementById(id); }
+
+    function escapeHtml(s) {
+        return String(s)
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;')
+            .replaceAll("'", '&#39;');
+    }
+
+    async function loadStats() {
+        const start = (qs('statsStart').value || '').trim();
+        const end = (qs('statsEnd').value || '').trim();
+
+        const p = new URLSearchParams();
+        if (start && end) {
+            p.set('startDate', start);
+            p.set('endDate', end);
+        }
+
+        const url = p.toString() ? `/api/admin/stats?${p}` : '/api/admin/stats';
+        const res = await fetch(url);
+        const data = await res.json();
+
+        const lines = [];
+        lines.push(`<div><strong>Всего пользователей:</strong> ${data.totalUsers ?? '-'}</div>`);
+        lines.push(`<div><strong>Активные:</strong> ${data.activeUsers ?? '-'}</div>`);
+        lines.push(`<div><strong>Заблокированные:</strong> ${data.blockedUsers ?? '-'}</div>`);
+        lines.push(`<div><strong>Всего бронирований:</strong> ${data.totalBookings ?? '-'}</div>`);
+        if (data.newRegistrations !== undefined) {
+            lines.push(`<div><strong>Новых регистраций за период:</strong> ${data.newRegistrations}</div>`);
+        }
+        qs('statsBox').innerHTML = lines.join('');
+    }
+
+    async function loadFinance() {
+        const start = (qs('finStart').value || '').trim();
+        const end = (qs('finEnd').value || '').trim();
+
+        const finBox = qs('finBox');
+        const finBtn = qs('finBtn');
+        finBox.innerHTML = 'Загрузка...';
+        if (finBtn) finBtn.disabled = true;
+
+        const p = new URLSearchParams();
+        if (start) p.set('startDate', start);
+        if (end) p.set('endDate', end);
+
+        const url = p.toString() ? `/api/admin/finance?${p}` : '/api/admin/finance';
+
+        try {
+            const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+            if (!res.ok) {
+                const text = await res.text();
+                finBox.innerHTML = `Ошибка ${res.status}:<pre style="white-space:pre-wrap; margin:8px 0 0;">${escapeHtml(text || '')}</pre>`;
+                return;
+            }
+
+            let data;
+            try {
+                data = await res.json();
+            } catch (e) {
+                const text = await res.text();
+                finBox.innerHTML = `Ошибка: сервер вернул не JSON<pre style="white-space:pre-wrap; margin:8px 0 0;">${escapeHtml(text || '')}</pre>`;
+                return;
+            }
+
+            const fmt = (v) => {
+                if (v === null || v === undefined) return '-';
+                const n = Number(v);
+                if (Number.isNaN(n)) return String(v);
+                return n.toFixed(2);
+            };
+
+            const lines = [];
+            lines.push(`<div><strong>Сумма оплат пассажиров (100%):</strong> ${fmt(data.totalPaid)} сом</div>`);
+            lines.push(`<div><strong>Комиссия SkyBook (8%):</strong> ${fmt(data.skybookCommission)} сом</div>`);
+            lines.push(`<div><strong>Выплата авиакомпании (92%):</strong> ${fmt(data.airlinePayout)} сом</div>`);
+            lines.push(`<div><strong>Подтверждённых бронирований:</strong> ${data.confirmedBookings ?? '-'}</div>`);
+            finBox.innerHTML = lines.join('');
+        } catch (e) {
+            finBox.innerHTML = 'Ошибка загрузки отчёта';
+        } finally {
+            if (finBtn) finBtn.disabled = false;
+        }
+    }
+
+    async function loadUsers() {
+        const p = new URLSearchParams();
+        const q = (qs('q').value || '').trim();
+        const role = (qs('role').value || '').trim();
+        const blockedRaw = (qs('blocked').value || '').trim();
+
+        if (q) p.set('q', q);
+        if (role) p.set('role', role);
+        if (blockedRaw === 'true' || blockedRaw === 'false') p.set('blocked', blockedRaw);
+
+        const url = p.toString() ? `/api/admin/users?${p}` : '/api/admin/users';
+        const res = await fetch(url);
+        const users = await res.json();
+
+        const tbody = qs('usersBody');
+        tbody.innerHTML = '';
+
+        (users || []).forEach(u => {
+            const tr = document.createElement('tr');
+            const confirmed = u.emailConfirmed ? 'Да' : 'Нет';
+            const blocked = u.blocked ? 'Да' : 'Нет';
+            const name = (u.fullName || u.firstName || '') + (u.lastName ? (' ' + u.lastName) : '');
+
+            tr.innerHTML = `
+                <td>${u.id}</td>
+                <td>${u.email || ''}</td>
+                <td>${name}</td>
+                <td>${u.role || ''}</td>
+                <td>${confirmed}</td>
+                <td>${blocked}</td>
+                <td>
+                    <button class="btn ${u.blocked ? 'btn-secondary' : 'btn-danger'}" type="button" data-id="${u.id}" data-action="${u.blocked ? 'unblock' : 'block'}">
+                        ${u.blocked ? 'Разблок.' : 'Блок.'}
+                    </button>
+                </td>
+            `;
+
+            tbody.appendChild(tr);
+        });
+
+        tbody.querySelectorAll('button[data-id]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const id = btn.getAttribute('data-id');
+                const action = btn.getAttribute('data-action');
+                await fetch(`/api/admin/users/${id}/${action}`, { method: 'POST' });
+                await loadUsers();
+                await loadStats();
+            });
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        qs('searchBtn').addEventListener('click', loadUsers);
+        qs('statsBtn').addEventListener('click', loadStats);
+        qs('finBtn').addEventListener('click', loadFinance);
+        await loadStats();
+        await loadFinance();
+        await loadUsers();
+    });
+</script>
+
+<script src="/js/theme.js"></script>
+</body>
+</html>

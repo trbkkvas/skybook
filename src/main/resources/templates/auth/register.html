@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Регистрация - SkyBook</title>
+    <link rel="stylesheet" href="/css/theme.css">
+    <style>
+        body {
+            font-family: Arial;
+            background: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .register-box {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            width: 300px;
+        }
+        h2 {
+            color: #667eea;
+            text-align: center;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .links {
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="register-box">
+    <h2>✈️ Регистрация в SkyBook</h2>
+    <input type="text" placeholder="Имя" id="firstName">
+    <input type="text" placeholder="Фамилия" id="lastName">
+    <input type="date" placeholder="Дата рождения" id="birthDate">
+    <input type="text" placeholder="Гражданство" id="citizenship">
+    <input type="tel" placeholder="Номер телефона" id="phone">
+    <input type="email" placeholder="Email" id="email">
+    <input type="password" placeholder="Пароль" id="password">
+    <button onclick="register()">Зарегистрироваться</button>
+    <div class="links">
+        <a href="/">На главную</a> |
+        <a href="/login">Вход</a>
+    </div>
+</div>
+
+<script>
+    async function register() {
+        const firstName = document.getElementById('firstName').value;
+        const lastName = document.getElementById('lastName').value;
+        const birthDate = document.getElementById('birthDate').value;
+        const citizenship = document.getElementById('citizenship').value;
+        const phone = document.getElementById('phone').value;
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+
+        if (!firstName || !lastName || !birthDate || !citizenship || !phone || !email || !password) {
+            alert('Заполните все поля');
+            return;
+        }
+
+        try {
+            const res = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    firstName,
+                    lastName,
+                    birthDate,
+                    citizenship,
+                    phoneNumber: phone,
+                    email,
+                    password
+                })
+            });
+
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                alert(data.error || 'Ошибка регистрации');
+                return;
+            }
+
+            alert(data.message || 'Регистрация успешна');
+            window.location.href = '/verify-email?email=' + encodeURIComponent(email);
+        } catch (e) {
+            alert('Ошибка сети при регистрации');
+        }
+    }
+</script>
+
+<script src="/js/theme.js"></script>
+</body>
+</html>

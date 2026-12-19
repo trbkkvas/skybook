@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Подтверждение Email - SkyBook</title>
+    <link rel="stylesheet" href="/css/theme.css">
+    <style>
+        body {
+            font-family: Arial;
+            background: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .verify-box {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            width: 300px;
+        }
+        h2 {
+            color: #667eea;
+            text-align: center;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .links {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .secondary {
+            background: #6c757d;
+        }
+    </style>
+</head>
+<body>
+<div class="verify-box">
+    <h2>✅ Подтверждение Email</h2>
+    <input type="text" placeholder="Email" id="email" readonly>
+    <input type="text" placeholder="Код из 4 цифр" id="code" maxlength="4" inputmode="numeric">
+    <button onclick="verifyCode()">Подтвердить</button>
+    <button class="secondary" onclick="resendCode()">Отправить код повторно</button>
+    <div class="links">
+        <a href="/">На главную</a> |
+        <a href="/login">Вход</a>
+    </div>
+</div>
+
+<script>
+    function getQueryParam(name) {
+        const params = new URLSearchParams(window.location.search);
+        return params.get(name) || '';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const email = getQueryParam('email');
+        document.getElementById('email').value = email;
+    });
+
+    async function verifyCode() {
+        const email = document.getElementById('email').value;
+        const code = document.getElementById('code').value;
+
+        if (!email || !code) {
+            alert('Введите код');
+            return;
+        }
+
+        try {
+            const res = await fetch('/api/auth/verify-code', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, code })
+            });
+
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                alert(data.error || 'Ошибка подтверждения');
+                return;
+            }
+
+            alert(data.message || 'Email подтвержден');
+            window.location.href = '/login';
+        } catch (e) {
+            alert('Ошибка сети');
+        }
+    }
+
+    async function resendCode() {
+        const email = document.getElementById('email').value;
+
+        if (!email) {
+            alert('Email не найден');
+            return;
+        }
+
+        try {
+            const res = await fetch('/api/auth/resend-code', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email })
+            });
+
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                alert(data.error || 'Ошибка отправки');
+                return;
+            }
+
+            alert(data.message || 'Код отправлен');
+        } catch (e) {
+            alert('Ошибка сети');
+        }
+    }
+</script>
+
+<script src="/js/theme.js"></script>
+</body>
+</html>

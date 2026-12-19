@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyBook - Результаты поиска рейсов</title>
+    <link rel="stylesheet" href="/css/theme.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 15px 0;
+            margin-bottom: 30px;
+            border-radius: 0 0 20px 20px;
+        }
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            color: white;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; font-size: 28px; font-weight: bold; }
+        .logo-icon { font-size: 36px; }
+        nav ul { list-style: none; display: flex; gap: 20px; }
+        nav a { color: white; text-decoration: none; font-weight: 500; }
+
+        .page-title { text-align: center; color: white; font-size: 2.5rem; margin-bottom: 20px; }
+
+        .search-params {
+            background: rgba(255,255,255,0.95);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 1.1rem;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .filters {
+            background: rgba(255,255,255,0.95);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 12px;
+            align-items: end;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.9rem;
+            color: #4a5568;
+            margin-bottom: 6px;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .filters-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn:hover { background: #764ba2; transform: scale(1.05); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-link {
+            background: transparent;
+            border: 2px solid rgba(255,255,255,0.8);
+            color: white;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        @media (max-width: 1100px) {
+            .filters-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .flight-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            transition: all 0.3s;
+        }
+        .flight-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+
+        .flight-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .flight-number { font-size: 1.4rem; font-weight: bold; color: #667eea; }
+        .flight-airline { color: #718096; }
+
+        .flight-media { display:flex; gap: 16px; align-items: flex-start; }
+        .flight-thumb { width: 110px; height: 80px; object-fit: cover; border-radius: 12px; border: 1px solid rgba(0,0,0,0.06); }
+
+        .flight-route {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 30px 0;
+        }
+        .city { text-align: center; }
+        .city-code { font-size: 2rem; font-weight: bold; color: #2d3748; }
+        .city-time { font-size: 1.8rem; font-weight: bold; color: #667eea; margin: 10px 0; }
+        .city-date { color: #718096; }
+
+        .arrow { font-size: 3rem; color: #667eea; opacity: 0.7; }
+        .duration { text-align: center; color: #718096; font-size: 1.1rem; margin-top: 10px; }
+
+        .flight-footer { display: flex; justify-content: space-between; align-items: center; }
+        .price { font-size: 2rem; font-weight: bold; color: #2d3748; }
+        .seats { font-weight: bold; color: #38a169; }
+        .seats.low { color: #e53e3e; }
+
+        .no-flights {
+            text-align: center;
+            padding: 60px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            color: #718096;
+        }
+        .no-flights-icon { font-size: 5rem; margin-bottom: 20px; }
+
+        .back-link { display: block; text-align: center; color: white; font-size: 1.2rem; margin-bottom: 20px; text-decoration: none; }
+        .back-link:hover { text-decoration: underline; }
+
+        footer { text-align: center; padding: 30px; color: white; opacity: 0.8; margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">✈️</div>
+                <h1>SkyBook</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="/">Главная</a></li>
+                    <li><a href="/bookings/my">Мои брони</a></li>
+                    <li><a href="/login">Войти</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <a href="/flights/search" class="back-link">← Сбросить фильтры</a>
+        <h2 class="page-title">Найденные рейсы</h2>
+
+        <div class="filters">
+            <form id="filtersForm">
+                <div class="filters-grid">
+                    <div class="field">
+                        <label for="fromInput">Откуда</label>
+                        <input id="fromInput" type="text" placeholder="Например, Москва" />
+                    </div>
+
+                    <div class="field">
+                        <label for="toInput">Куда</label>
+                        <input id="toInput" type="text" placeholder="Например, Стамбул" />
+                    </div>
+
+                    <div class="field">
+                        <label for="dateInput">Дата</label>
+                        <input id="dateInput" type="date" />
+                    </div>
+
+                    <div class="field">
+                        <label for="depFromInput">Вылет с (время)</label>
+                        <input id="depFromInput" type="time" />
+                    </div>
+
+                    <div class="field">
+                        <label for="depToInput">Вылет до (время)</label>
+                        <input id="depToInput" type="time" />
+                    </div>
+
+                    <div class="field">
+                        <label for="airlineInput">Авиакомпания</label>
+                        <input id="airlineInput" type="text" placeholder="Например, SkyBook" />
+                    </div>
+
+                    <div class="field">
+                        <label for="maxStopsInput">Пересадки (макс.)</label>
+                        <select id="maxStopsInput">
+                            <option value="">Любое</option>
+                            <option value="0">0</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="maxDurationInput">Максимальная продолжительность полета (минут)</label>
+                        <input id="maxDurationInput" type="number" min="0" step="30" placeholder="0" />
+                    </div>
+
+                    <div class="field">
+                        <label for="classInput">Класс</label>
+                        <select id="classInput">
+                            <option value="ECONOMY">Эконом</option>
+                            <option value="BUSINESS">Бизнес</option>
+                            <option value="FIRST">Первый</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="minPriceInput">Цена от (сом)</label>
+                        <input id="minPriceInput" type="number" min="0" step="500" placeholder="0" />
+                    </div>
+
+                    <div class="field">
+                        <label for="sortInput">Сортировка</label>
+                        <select id="sortInput">
+                            <option value="PRICE_ASC">Цена: по возрастанию</option>
+                            <option value="PRICE_DESC">Цена: по убыванию</option>
+                            <option value="DEP_ASC">Вылет: по возрастанию</option>
+                            <option value="DEP_DESC">Вылет: по убыванию</option>
+                            <option value="DUR_ASC">Длительность: короче</option>
+                            <option value="DUR_DESC">Длительность: дольше</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="filters-actions">
+                    <button class="btn" type="submit">Показать</button>
+                    <button class="btn btn-secondary" type="button" id="clearBtn">Очистить</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="search-params" id="searchParams">
+            Поиск рейсов...
+        </div>
+
+        <div id="flightsList"></div>
+
+        <div id="noFlightsMessage" class="no-flights" style="display:none;">
+            <div class="no-flights-icon">😕</div>
+            <h3>Рейсы не найдены</h3>
+            <p>Попробуйте изменить дату или маршрут</p>
+            <a href="/flights/search" class="btn">Новый поиск</a>
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2025 SkyBook. Все права защищены.</p>
+    </footer>
+</div>
+
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const fromParam = (urlParams.get('from') || '').trim();
+    const toParam = (urlParams.get('to') || '').trim();
+    const dateParam = (urlParams.get('date') || '').trim();
+    const depFromParam = (urlParams.get('depFrom') || '').trim();
+    const depToParam = (urlParams.get('depTo') || '').trim();
+    const airlineParam = (urlParams.get('airline') || '').trim();
+    const maxStopsParam = (urlParams.get('maxStops') || '').trim();
+    const maxDurationParam = (urlParams.get('maxDuration') || '').trim();
+    const classParam = (urlParams.get('class') || 'ECONOMY').trim();
+    const minPriceParam = (urlParams.get('minPrice') || '').trim();
+    const sortParam = (urlParams.get('sort') || 'PRICE_ASC').trim();
+
+    const from = fromParam || 'Любой город';
+    const to = toParam || 'Любой город';
+    const date = dateParam || 'Любая дата';
+
+    const classMultipliers = {
+        ECONOMY: 1.0,
+        BUSINESS: 1.5,
+        FIRST: 2.0
+    };
+
+    function classLabel(cls) {
+        if (cls === 'BUSINESS') return 'Бизнес';
+        if (cls === 'FIRST') return 'Первый';
+        return 'Эконом';
+    }
+
+    function getSelectedClass() {
+        const val = (document.getElementById('classInput')?.value || 'ECONOMY').toUpperCase();
+        return classMultipliers[val] ? val : 'ECONOMY';
+    }
+
+    function calcPrice(basePrice, cls) {
+        const mult = classMultipliers[cls] ?? 1.0;
+        const n = Number(basePrice ?? 0);
+        return Math.round(n * mult);
+    }
+
+    function buildQueryFromForm() {
+        const fromV = (document.getElementById('fromInput').value || '').trim();
+        const toV = (document.getElementById('toInput').value || '').trim();
+        const dateV = (document.getElementById('dateInput').value || '').trim();
+        const depFromV = (document.getElementById('depFromInput').value || '').trim();
+        const depToV = (document.getElementById('depToInput').value || '').trim();
+        const airlineV = (document.getElementById('airlineInput').value || '').trim();
+        const maxStopsV = (document.getElementById('maxStopsInput').value || '').trim();
+        const maxDurationV = (document.getElementById('maxDurationInput').value || '').trim();
+        const classV = getSelectedClass();
+        const minPriceV = (document.getElementById('minPriceInput').value || '').trim();
+        const sortV = (document.getElementById('sortInput').value || 'PRICE_ASC').trim();
+
+        const qp = new URLSearchParams();
+        if (fromV) qp.set('from', fromV);
+        if (toV) qp.set('to', toV);
+        if (dateV) qp.set('date', dateV);
+        if (depFromV) qp.set('depFrom', depFromV);
+        if (depToV) qp.set('depTo', depToV);
+        if (airlineV) qp.set('airline', airlineV);
+        if (maxStopsV) qp.set('maxStops', maxStopsV);
+        if (maxDurationV) qp.set('maxDuration', maxDurationV);
+        if (classV) qp.set('class', classV);
+        if (minPriceV) qp.set('minPrice', minPriceV);
+        if (sortV) qp.set('sort', sortV);
+        return qp;
+    }
+
+    document.getElementById('searchParams').innerHTML = `
+        <strong>Маршрут:</strong> ${from} → ${to}<br>
+        <strong>Дата вылета:</strong> ${date}<br>
+        <strong>Класс:</strong> ${classLabel(classParam || 'ECONOMY')}
+    `;
+
+    document.getElementById('fromInput').value = fromParam;
+    document.getElementById('toInput').value = toParam;
+    document.getElementById('dateInput').value = dateParam;
+    document.getElementById('depFromInput').value = depFromParam;
+    document.getElementById('depToInput').value = depToParam;
+    document.getElementById('airlineInput').value = airlineParam;
+    document.getElementById('maxStopsInput').value = maxStopsParam;
+    document.getElementById('maxDurationInput').value = maxDurationParam;
+    document.getElementById('classInput').value = (classMultipliers[classParam] ? classParam : 'ECONOMY');
+    document.getElementById('minPriceInput').value = minPriceParam;
+    document.getElementById('sortInput').value = sortParam;
+
+    document.getElementById('filtersForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const qp = buildQueryFromForm();
+        const qs = qp.toString();
+        window.location.href = qs ? `/flights/search?${qs}` : '/flights/search';
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+        window.location.href = '/flights/search';
+    });
+
+    function formatDateTime(dateString) {
+        const date = new Date(dateString);
+        return {
+            time: date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
+            date: date.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' })
+        };
+    }
+
+    function calculateDuration(dep, arr) {
+        const diff = new Date(arr) - new Date(dep);
+        const h = Math.floor(diff / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        return `${h}ч ${m}м`;
+    }
+
+    function durationMinutes(dep, arr) {
+        const diff = new Date(arr) - new Date(dep);
+        return Math.max(0, Math.round(diff / 60000));
+    }
+
+    function parseTimeToMinutes(timeStr) {
+        if (!timeStr) return null;
+        const parts = String(timeStr).split(':');
+        if (parts.length < 2) return null;
+        const h = Number(parts[0]);
+        const m = Number(parts[1]);
+        if (Number.isNaN(h) || Number.isNaN(m)) return null;
+        return (h * 60) + m;
+    }
+
+    async function loadFlights() {
+        let url = `/api/flights/search`;
+
+        const apiParams = new URLSearchParams();
+        if (fromParam) apiParams.set('from', fromParam);
+        if (toParam) apiParams.set('to', toParam);
+        if (airlineParam) apiParams.set('airline', airlineParam);
+        if (dateParam) apiParams.set('date', dateParam);
+
+        const apiQuery = apiParams.toString();
+        if (apiQuery) {
+            url += `?${apiQuery}`;
+        }
+
+        try {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error();
+            let flights = await res.json();
+
+            const selectedClass = getSelectedClass();
+            const minPrice = minPriceParam ? Number(minPriceParam) : null;
+            const maxStops = maxStopsParam ? Number(maxStopsParam) : null;
+            const maxDuration = maxDurationParam ? Number(maxDurationParam) : null;
+            const depFrom = depFromParam ? parseTimeToMinutes(depFromParam) : null;
+            const depTo = depToParam ? parseTimeToMinutes(depToParam) : null;
+            const sortMode = (sortParam || 'PRICE_ASC').toUpperCase();
+
+            flights = (flights || [])
+                .filter(f => {
+                    if (fromParam && !String(f.departureAirport || '').toLowerCase().includes(fromParam.toLowerCase())) return false;
+                    if (toParam && !String(f.arrivalAirport || '').toLowerCase().includes(toParam.toLowerCase())) return false;
+                    if (airlineParam && !String(f.airline || '').toLowerCase().includes(airlineParam.toLowerCase())) return false;
+                    if (dateParam) {
+                        const d = new Date(f.departureTime);
+                        const yyyy = d.getFullYear();
+                        const mm = String(d.getMonth() + 1).padStart(2, '0');
+                        const dd = String(d.getDate()).padStart(2, '0');
+                        const depDate = `${yyyy}-${mm}-${dd}`;
+                        if (depDate !== dateParam) return false;
+                    }
+
+                    if (depFrom !== null || depTo !== null) {
+                        const d = new Date(f.departureTime);
+                        const depMinutes = (d.getHours() * 60) + d.getMinutes();
+                        if (depFrom !== null && depMinutes < depFrom) return false;
+                        if (depTo !== null && depMinutes > depTo) return false;
+                    }
+
+                    const stops = (f.stopsCount !== null && f.stopsCount !== undefined) ? Number(f.stopsCount) : 0;
+                    if (maxStops !== null && !Number.isNaN(maxStops) && stops > maxStops) return false;
+
+                    const durMin = (f.durationMinutes !== null && f.durationMinutes !== undefined)
+                        ? Number(f.durationMinutes)
+                        : durationMinutes(f.departureTime, f.arrivalTime);
+                    if (maxDuration !== null && !Number.isNaN(maxDuration) && durMin > maxDuration) return false;
+
+                    const p = calcPrice(f.basePrice, selectedClass);
+                    if (minPrice !== null && !Number.isNaN(minPrice) && p < minPrice) return false;
+                    return true;
+                });
+
+            flights.sort((a, b) => {
+                if (sortMode === 'PRICE_DESC' || sortMode === 'PRICE_ASC') {
+                    const pa = calcPrice(a.basePrice, selectedClass);
+                    const pb = calcPrice(b.basePrice, selectedClass);
+                    return sortMode === 'PRICE_DESC' ? (pb - pa) : (pa - pb);
+                }
+
+                if (sortMode === 'DUR_ASC' || sortMode === 'DUR_DESC') {
+                    const ta = durationMinutes(a.departureTime, a.arrivalTime);
+                    const tb = durationMinutes(b.departureTime, b.arrivalTime);
+                    return sortMode === 'DUR_DESC' ? (tb - ta) : (ta - tb);
+                }
+
+                const da = new Date(a.departureTime).getTime();
+                const db = new Date(b.departureTime).getTime();
+                return sortMode === 'DEP_DESC' ? (db - da) : (da - db);
+            });
+
+            displayFlights(flights, selectedClass);
+        } catch {
+            document.getElementById('noFlightsMessage').style.display = 'block';
+        }
+    }
+
+    function displayFlights(flights, selectedClass) {
+        const list = document.getElementById('flightsList');
+        if (flights.length === 0) return document.getElementById('noFlightsMessage').style.display = 'block';
+
+        list.innerHTML = '';
+        flights.forEach(f => {
+            const dep = formatDateTime(f.departureTime);
+            const arr = formatDateTime(f.arrivalTime);
+            const seatsClass = f.availableSeats < 10 ? 'low' : '';
+            const finalPrice = calcPrice(f.basePrice, selectedClass);
+
+            const stops = (f.stopsCount !== null && f.stopsCount !== undefined) ? Number(f.stopsCount) : 0;
+            const stopsLabel = stops === 0 ? 'Без пересадок' : (`Пересадок: ${stops}`);
+            const imgHtml = f.imagePath ? `<img class="flight-thumb" src="/uploads/${encodeURIComponent(f.imagePath)}" alt="flight"/>` : '';
+
+            const card = document.createElement('div');
+            card.className = 'flight-card';
+            card.innerHTML = `
+                <div class="flight-header">
+                    <div class="flight-media">
+                        ${imgHtml}
+                        <div>
+                            <div class="flight-number">${f.flightNumber}</div>
+                            <div class="flight-airline">${f.airline}</div>
+                            <div style="color:#718096; margin-top:4px;">${stopsLabel}</div>
+                        </div>
+                    </div>
+                    <div class="seats ${seatsClass}">${f.availableSeats} мест</div>
+                </div>
+
+                <div class="flight-route">
+                    <div class="city">
+                        <div class="city-code">${f.departureAirport}</div>
+                        <div class="city-time">${dep.time}</div>
+                        <div class="city-date">${dep.date}</div>
+                    </div>
+
+                    <div class="arrow">✈️</div>
+
+                    <div class="city">
+                        <div class="city-code">${f.arrivalAirport}</div>
+                        <div class="city-time">${arr.time}</div>
+                        <div class="city-date">${arr.date}</div>
+                    </div>
+                </div>
+
+                <div class="duration">${calculateDuration(f.departureTime, f.arrivalTime)}</div>
+
+                <div class="flight-footer">
+                    <div>
+                        <div class="price">${finalPrice.toLocaleString('ru-RU')} сом <small>за человека</small></div>
+                        <div style="color:#718096; margin-top:6px;">Класс: ${classLabel(selectedClass)}</div>
+                    </div>
+                    <button class="btn" onclick="bookFlightSafe(${f.id}, '${String(f.flightNumber || '').replaceAll("'", "\\'")}')" ${f.availableSeats === 0 ? 'disabled' : ''}>
+                        ${f.availableSeats === 0 ? 'Мест нет' : 'Забронировать'}
+                    </button>
+                </div>
+            `;
+            list.appendChild(card);
+        });
+    }
+
+    function bookFlight(id) {
+        window.location.href = `/flights/${id}/book`;
+    }
+
+    function bookFlightSafe(id, flightNumber) {
+        if (id !== null && id !== undefined && String(id).trim() !== '') {
+            return bookFlight(id);
+        }
+        if (flightNumber) {
+            window.location.href = `/flights/book?flightNumber=${encodeURIComponent(flightNumber)}`;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadFlights);
+</script>
+
+<script src="/js/theme.js"></script>
+</body>
+</html>

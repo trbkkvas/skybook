@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Бронирование рейса - SkyBook</title>
+    <link rel="stylesheet" href="/css/theme.css">
+    <style>
+        body { font-family: Arial; margin: 0; background: #f5f5f5; }
+        header { background: #667eea; color: white; padding: 20px; }
+        .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+        .flight-summary {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        .booking-form {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>✓ Бронирование рейса</h1>
+    <a th:href="@{/flights}" style="color: white;">← Назад к рейсам</a>
+</header>
+
+<div class="container">
+    <div class="flight-summary">
+        <h2>Информация о рейсе:</h2>
+        <div style="margin: 15px 0;">
+            <div th:if="${flight.imagePath != null}" style="margin-bottom: 12px;">
+                <img th:src="@{/uploads/{f}(f=${flight.imagePath})}" alt="flight" style="max-width: 100%; border-radius: 12px;" />
+            </div>
+            <h3 th:text="${flight.flightNumber + ' - ' + flight.airline}"></h3>
+            <div style="color: #666; margin: 10px 0;">
+                <span th:text="${flight.departureAirport}"></span> →
+                <span th:text="${flight.arrivalAirport}"></span>
+            </div>
+
+            <div>
+                <strong>Вылет:</strong>
+                <span th:text="${flight.departureTime != null ? #temporals.format(flight.departureTime, 'dd.MM.yyyy HH:mm') : ''}"></span><br>
+                <strong>Прилет:</strong>
+                <span th:text="${flight.arrivalTime != null ? #temporals.format(flight.arrivalTime, 'HH:mm') : ''}"></span>
+            </div>
+            <div style="margin-top: 10px; font-size: 24px; color: #667eea;">
+                Цена: <strong th:text="${flight.basePrice}"></strong> сом
+            </div>
+        </div>
+    </div>
+
+    <form action="/bookings/create" method="post" class="booking-form">
+        <input type="hidden" name="flightId" th:value="${flight.id}">
+
+        <h2>Данные пассажира:</h2>
+
+        <input type="text" name="passengerName" placeholder="ФИО пассажира" required>
+        <input type="text" name="passportNumber" placeholder="Номер паспорта" required>
+
+        <button type="submit" class="btn">✅ Подтвердить бронирование</button>
+    </form>
+</div>
+
+<script src="/js/theme.js"></script>
+</body>
+</html>

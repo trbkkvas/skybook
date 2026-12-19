@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Мои бронирования - SkyBook</title>
+    <link rel="stylesheet" href="/css/theme.css">
+    <style>
+        body { font-family: Arial; margin: 0; background: #f5f5f5; }
+        header { background: #667eea; color: white; padding: 20px; }
+        .container { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
+        .booking-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+        }
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin: 5px;
+        }
+        .btn-cancel { background: #dc3545; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>📋 Мои бронирования</h1>
+    <a href="/" style="color: white;">← На главную</a>
+    <a href="/flights/search" style="color: white; margin-left: 15px;">Поиск рейсов</a>
+</header>
+
+<div class="container">
+    <div th:if="${#lists.isEmpty(bookings)}" style="text-align: center; padding: 50px; background: white; border-radius: 10px;">
+        <h3>У вас пока нет бронирований</h3>
+        <p>Найдите и забронируйте свой первый рейс!</p>
+        <a href="/flights/search" class="btn">Найти рейсы</a>
+    </div>
+
+    <div th:each="booking : ${bookings}" class="booking-card">
+        <h3 th:text="'Бронирование #' + ${booking.id}"></h3>
+        <div style="margin: 10px 0;">
+            <div>
+                <strong>Рейс:</strong>
+                <span th:text="${booking.flight.flightNumber + ' - ' + booking.flight.airline}"></span>
+            </div>
+            <div>
+                <strong>Маршрут:</strong>
+                <span th:text="${booking.flight.departureAirport + ' → ' + booking.flight.arrivalAirport}"></span>
+            </div>
+            <div>
+                <strong>Дата бронирования:</strong>
+                <span th:text="${#temporals.format(booking.bookingDate, 'dd.MM.yyyy HH:mm')}"></span>
+            </div>
+            <div th:if="${booking.passengers != null and !booking.passengers.isEmpty()}">
+                <strong>Пассажир:</strong>
+                <span th:text="${booking.passengers[0].fullName}"></span>
+            </div>
+            <div>
+                <strong>Статус:</strong>
+                <span th:text="${booking.status}"></span>
+            </div>
+            <div style="font-size: 20px; margin-top: 10px;">
+                <strong>Сумма:</strong> <span th:text="${booking.totalPrice}"></span> сом
+            </div>
+        </div>
+        <div>
+            <a th:href="@{/bookings/{id}(id=${booking.id})}" class="btn">📄 Детали / билет</a>
+            <a th:if="${booking.status == 'PENDING'}" th:href="@{/payments/{id}(id=${booking.id})}" class="btn">💳 Оплатить</a>
+
+            <form th:if="${canCancel[booking.id]}" th:action="@{/bookings/{id}/cancel(id=${booking.id})}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-cancel">❌ Отменить</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="/js/theme.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>SkyBook - Простая версия</title>
+    <link rel="stylesheet" href="/css/theme.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+        .container {
+            text-align: center;
+            background: rgba(255,255,255,0.1);
+            padding: 50px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+        h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        p {
+            font-size: 20px;
+            margin-bottom: 30px;
+        }
+        .btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 10px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .links {
+            margin-top: 30px;
+        }
+        .links a {
+            color: white;
+            margin: 0 15px;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>✈️ SkyBook</h1>
+    <p>Система бронирования авиабилетов</p>
+
+    <div>
+        <a class="btn" href="/register">Регистрация</a>
+        <a class="btn" href="/login">Вход</a>
+    </div>
+
+    <div class="links">
+        <a href="/test">Проверить API</a>
+        <a href="/hello">Приветствие</a>
+    </div>
+
+    <p style="margin-top: 40px; font-size: 16px; opacity: 0.8;">
+        Рабочая версия приложения
+    </p>
+</div>
+
+<script src="/js/theme.js"></script>
+</body>
+</html>

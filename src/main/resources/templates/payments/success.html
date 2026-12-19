@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Оплата успешна - SkyBook</title>
+    <link rel="stylesheet" href="/css/theme.css">
+    <style>
+        body { font-family: Arial; margin: 0; background: #f5f5f5; }
+        header { background: #667eea; color: white; padding: 20px; }
+        .container { max-width: 900px; margin: 30px auto; padding: 0 20px; }
+        .card { background: white; border-radius: 10px; padding: 20px; margin-bottom: 20px; }
+        .btn { background: #667eea; color: white; border: none; padding: 10px 18px; border-radius: 6px; cursor: pointer; text-decoration: none; display: inline-block; margin-right: 10px; }
+        .ticket { border: 1px dashed #bbb; padding: 16px; border-radius: 10px; }
+        .muted { color: #666; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>✅ Оплата успешно завершена</h1>
+    <a href="/bookings/my" style="color: white;">← В мои бронирования</a>
+</header>
+
+<div class="container">
+    <div class="card">
+        <h2 th:text="'Бронирование #' + ${booking.id}"></h2>
+        <p class="muted">Статус: <strong th:text="${booking.status}"></strong></p>
+        <div><strong>Сумма:</strong> <span th:text="${booking.totalPrice}"></span> сом</div>
+
+        <div style="margin-top: 12px;">
+            <a th:href="@{/bookings/{id}(id=${booking.id})}" class="btn">Открыть детали / билет</a>
+            <a href="#" class="btn" onclick="window.print(); return false;">Печать</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>🎫 Электронный билет</h2>
+        <div class="ticket">
+            <div><strong>Пассажир:</strong> <span th:text="${booking.passengers[0].fullName}"></span></div>
+            <div><strong>Паспорт:</strong> <span th:text="${booking.passengers[0].passportNumber}"></span></div>
+            <hr>
+            <div><strong>Рейс:</strong> <span th:text="${booking.flight.flightNumber}"></span></div>
+            <div><strong>Маршрут:</strong> <span th:text="${booking.flight.departureAirport} + ' → ' + ${booking.flight.arrivalAirport}"></span></div>
+            <div><strong>Вылет:</strong> <span th:text="${#temporals.format(booking.flight.departureTime, 'dd.MM.yyyy HH:mm')}"></span></div>
+            <div><strong>Прилёт:</strong> <span th:text="${#temporals.format(booking.flight.arrivalTime, 'dd.MM.yyyy HH:mm')}"></span></div>
+        </div>
+        <div class="muted" style="margin-top: 10px;">Билет также сохранён в разделе "Мои бронирования".</div>
+    </div>
+</div>
+
+<script src="/js/theme.js"></script>
+</body>
+</html>

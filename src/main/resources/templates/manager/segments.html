@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Сегменты рейса - Менеджер</title>
+    <link rel="stylesheet" href="/css/theme.css">
+    <style>
+        body { font-family: Arial; margin: 0; background: #f5f5f5; }
+        header { background: #333; color: white; padding: 20px; }
+        .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+        .card { background: white; border-radius: 10px; padding: 20px; }
+        .btn { background: #667eea; color: white; border: none; padding: 10px 14px; border-radius: 6px; cursor: pointer; text-decoration: none; display:inline-block; }
+        .btn-danger { background: #dc3545; }
+        table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+        th, td { padding: 10px; border-bottom: 1px solid rgba(0,0,0,0.08); text-align: left; }
+        th { background: rgba(102,126,234,0.08); }
+        .muted { color: #666; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>🧩 Сегменты рейса</h1>
+    <a th:href="@{/manager/flights/{id}/edit(id=${flight.id})}" style="color:white;">← К рейсу</a>
+</header>
+
+<div class="container">
+    <div class="card">
+        <div class="muted">
+            <div><strong>Рейс:</strong> <span th:text="${flight.flightNumber}"></span></div>
+            <div><strong>Маршрут (итог):</strong> <span th:text="${flight.departureAirport + ' → ' + flight.arrivalAirport}"></span></div>
+        </div>
+
+        <div style="margin-top: 12px;">
+            <a class="btn" th:href="@{/manager/flights/{id}/segments/new(id=${flight.id})}">+ Добавить сегмент</a>
+        </div>
+
+        <table>
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Откуда</th>
+                <th>Куда</th>
+                <th>Вылет</th>
+                <th>Прилёт</th>
+                <th>Действия</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="s : ${segments}">
+                <td th:text="${s.sequence}"></td>
+                <td th:text="${s.departureAirport}"></td>
+                <td th:text="${s.arrivalAirport}"></td>
+                <td th:text="${#temporals.format(s.departureTime, 'dd.MM.yyyy HH:mm')}"></td>
+                <td th:text="${#temporals.format(s.arrivalTime, 'dd.MM.yyyy HH:mm')}"></td>
+                <td>
+                    <a class="btn" th:href="@{/manager/flights/{id}/segments/{sid}/edit(id=${flight.id}, sid=${s.id})}">Редактировать</a>
+                    <form th:action="@{/manager/flights/{id}/segments/{sid}/delete(id=${flight.id}, sid=${s.id})}" method="post" style="display:inline;">
+                        <button class="btn btn-danger" type="submit">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="/js/theme.js"></script>
+</body>
+</html>

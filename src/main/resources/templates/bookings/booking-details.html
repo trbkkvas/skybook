@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Детали бронирования - SkyBook</title>
+    <link rel="stylesheet" href="/css/theme.css">
+    <style>
+        body { font-family: Arial; margin: 0; background: #f5f5f5; }
+        header { background: #667eea; color: white; padding: 20px; }
+        .container { max-width: 900px; margin: 30px auto; padding: 0 20px; }
+        .card { background: white; border-radius: 10px; padding: 20px; margin-bottom: 20px; }
+        .btn { background: #667eea; color: white; border: none; padding: 10px 18px; border-radius: 6px; cursor: pointer; text-decoration: none; display: inline-block; margin: 5px 5px 0 0; }
+        .btn-cancel { background: #dc3545; }
+        .btn-secondary { background: #6c757d; }
+        .ticket { border: 1px dashed #bbb; padding: 16px; border-radius: 10px; }
+        .muted { color: #666; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>📄 Детали бронирования</h1>
+    <a href="/bookings/my" style="color: white;">← Назад к моим бронированиям</a>
+</header>
+
+<div class="container">
+    <div class="card">
+        <h2 th:text="'Бронирование #' + ${booking.id}"></h2>
+        <p class="muted">
+            Статус: <strong th:text="${booking.status}"></strong>
+        </p>
+
+        <div>
+            <div><strong>Рейс:</strong> <span th:text="${booking.flight.flightNumber}"></span></div>
+            <div><strong>Авиакомпания:</strong> <span th:text="${booking.flight.airline}"></span></div>
+            <div><strong>Маршрут:</strong> <span th:text="${booking.flight.departureAirport + ' → ' + booking.flight.arrivalAirport}"></span></div>
+            <div><strong>Вылет:</strong> <span th:text="${#temporals.format(booking.flight.departureTime, 'dd.MM.yyyy HH:mm')}"></span></div>
+            <div><strong>Прилёт:</strong> <span th:text="${#temporals.format(booking.flight.arrivalTime, 'dd.MM.yyyy HH:mm')}"></span></div>
+            <div><strong>Сумма:</strong> <span th:text="${booking.totalPrice}"></span> сом</div>
+        </div>
+
+        <div th:if="${segments != null and !segments.isEmpty()}" style="margin-top: 14px;">
+            <h3>🧭 Маршрут по сегментам</h3>
+            <div class="ticket">
+                <div th:each="s, iter : ${segments}">
+                    <div>
+                        <strong th:text="'Сегмент ' + ${iter.index + 1} + ':'"></strong>
+                        <span th:text="${s.departureAirport} + ' → ' + ${s.arrivalAirport}"></span>
+                    </div>
+                    <div class="muted">
+                        <span th:text="${#temporals.format(s.departureTime, 'dd.MM.yyyy HH:mm')}"></span>
+                        <span> — </span>
+                        <span th:text="${#temporals.format(s.arrivalTime, 'dd.MM.yyyy HH:mm')}"></span>
+                    </div>
+
+                    <div th:if="${waitMinutes[s.id] != null}" class="muted" style="margin: 8px 0 12px 0;">
+                        Ожидание пересадки: <strong th:text="${waitMinutes[s.id]} + ' мин'">0 мин</strong>
+                    </div>
+
+                    <hr th:if="${!iter.last}" />
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 12px;">
+            <a th:if="${booking.status == 'PENDING'}" th:href="@{/payments/{id}(id=${booking.id})}" class="btn">💳 Перейти к оплате</a>
+
+            <form th:if="${canCancel}" th:action="@{/bookings/{id}/cancel(id=${booking.id})}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-cancel">❌ Отменить (до 24 часов)</button>
+            </form>
+
+            <a href="#" class="btn btn-secondary" onclick="window.print(); return false;">🖨️ Печать</a>
+        </div>
+    </div>
+
+    <div class="card" th:if="${booking.status == 'CONFIRMED'}">
+        <h2>🎫 Электронный билет</h2>
+        <div class="ticket">
+            <div><strong>Пассажир:</strong> <span th:text="${booking.passengers[0].fullName}"></span></div>
+            <div><strong>Паспорт:</strong> <span th:text="${booking.passengers[0].passportNumber}"></span></div>
+            <hr>
+            <div><strong>Рейс:</strong> <span th:text="${booking.flight.flightNumber}"></span></div>
+            <div><strong>Маршрут:</strong> <span th:text="${booking.flight.departureAirport} + ' → ' + ${booking.flight.arrivalAirport}"></span></div>
+            <div><strong>Вылет:</strong> <span th:text="${#temporals.format(booking.flight.departureTime, 'dd.MM.yyyy HH:mm')}"></span></div>
+            <div><strong>Прилёт:</strong> <span th:text="${#temporals.format(booking.flight.arrivalTime, 'dd.MM.yyyy HH:mm')}"></span></div>
+            <div><strong>Класс:</strong> Эконом</div>
+        </div>
+        <div style="margin-top: 10px;" class="muted">
+            Билет доступен в разделе "Мои бронирования" и может быть распечатан с этой страницы.
+        </div>
+    </div>
+
+    <div class="card" th:if="${booking.status != 'CONFIRMED'}">
+        <h2>🎫 Электронный билет</h2>
+        <p class="muted">Билет появится после успешной оплаты.</p>
+    </div>
+</div>
+
+<script src="/js/theme.js"></script>
+</body>
+</html>

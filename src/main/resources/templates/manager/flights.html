@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Рейсы - Менеджер</title>
+    <link rel="stylesheet" href="/css/theme.css">
+    <style>
+        body { font-family: Arial; margin: 0; background: #f5f5f5; }
+        header { background: #333; color: white; padding: 20px; }
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .card { background: white; border-radius: 10px; padding: 20px; }
+        .btn { background: #667eea; color: white; border: none; padding: 10px 14px; border-radius: 6px; cursor: pointer; text-decoration: none; display:inline-block; }
+        .btn-danger { background: #dc3545; }
+        table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+        th, td { padding: 10px; border-bottom: 1px solid rgba(0,0,0,0.08); text-align: left; }
+        th { background: rgba(102,126,234,0.08); }
+    </style>
+</head>
+<body>
+<header>
+    <h1>🛫 Рейсы</h1>
+    <a href="/manager" style="color:white;">← В панель менеджера</a>
+</header>
+
+<div class="container">
+    <div class="card">
+        <a class="btn" href="/manager/flights/new">+ Добавить рейс</a>
+
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Номер</th>
+                <th>Авиакомпания</th>
+                <th>Откуда</th>
+                <th>Куда</th>
+                <th>Вылет</th>
+                <th>Прилёт</th>
+                <th>Самолёт</th>
+                <th>Цена</th>
+                <th>Мест</th>
+                <th>Действия</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="f : ${flights}">
+                <td th:text="${f.id}"></td>
+                <td th:text="${f.flightNumber}"></td>
+                <td th:text="${f.airline}"></td>
+                <td th:text="${f.departureAirport}"></td>
+                <td th:text="${f.arrivalAirport}"></td>
+                <td th:text="${#temporals.format(f.departureTime, 'dd.MM.yyyy HH:mm')}"></td>
+                <td th:text="${#temporals.format(f.arrivalTime, 'dd.MM.yyyy HH:mm')}"></td>
+                <td th:text="${f.aircraftModel}"></td>
+                <td th:text="${f.basePrice} + ' сом'"></td>
+                <td th:text="${f.availableSeats + '/' + f.totalSeats}"></td>
+                <td>
+                    <a class="btn" th:href="@{/manager/flights/{id}/edit(id=${f.id})}">Редактировать</a>
+                    <form th:action="@{/manager/flights/{id}/delete(id=${f.id})}" method="post" style="display:inline;">
+                        <button class="btn btn-danger" type="submit">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="/js/theme.js"></script>
+</body>
+</html>
